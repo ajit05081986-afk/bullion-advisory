@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold & Silver Options Advisory Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9963A;--gold-light:#E8C97A;--gold-dark:#8B6520;--silver:#9BA8B5;--bg:#0A0C0F;--bg2:#111418;--bg3:#181D23;--bg4:#1E252E;--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);--text:#E8EDF2;--text2:#8A95A3;--text3:#4A5568;--green:#2ECC71;--red:#E74C3C;--green-bg:rgba(46,204,113,0.1);--red-bg:rgba(231,76,60,0.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh}
+.header{padding:18px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg2)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#000}
+.logo-text{font-family:'Fraunces',serif;font-size:18px;font-weight:600}
+.logo-sub{font-size:10px;color:var(--text2);margin-top:1px;letter-spacing:1px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:14px}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid}
+.live-badge.ok{color:var(--green);background:var(--green-bg);border-color:rgba(46,204,113,0.2)}
+.live-badge.off{color:var(--text2);background:var(--bg3);border-color:var(--border2)}
+.live-badge.err{color:var(--red);background:var(--red-bg);border-color:rgba(231,76,60,0.2)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-ref{background:var(--gold);color:#000;border:none;border-radius:6px;padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Mono',monospace}
+.btn-ref:disabled{opacity:.5;cursor:not-allowed}
+.status-bar{font-size:10px;color:var(--text2);padding:7px 28px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;gap:24px}
+.nav{display:flex;gap:2px;padding:10px 28px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.nav-btn{padding:8px 16px;border:none;background:none;color:var(--text2);font-size:12px;cursor:pointer;border-radius:6px;font-family:'DM Mono',monospace;transition:all .2s}
+.nav-btn:hover{color:var(--text);background:var(--bg3)}
+.nav-btn.active{color:var(--gold);background:rgba(201,150,58,0.1);border:1px solid rgba(201,150,58,0.2)}
+.main{padding:22px 28px}
+.price-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.price-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.price-card.gc{border-top:2px solid var(--gold)}.price-card.sc{border-top:2px solid var(--silver)}
+.pc-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.pc-value{font-family:'Fraunces',serif;font-size:24px;font-weight:600}
+.pc-value.gold{color:var(--gold)}.pc-value.silver{color:var(--silver)}
+.pc-change{font-size:11px;margin-top:4px}.pc-sub{font-size:10px;color:var(--text3);margin-top:6px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--text2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card-title{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text2);margin-bottom:12px}
+.sig-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.sig-row:last-child{border:none}
+.sig-name{font-size:13px;font-weight:500}.sig-detail{font-size:10px;color:var(--text2);margin-top:2px}
+.badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:500}
+.b-sell{background:var(--red-bg);color:var(--red);border:1px solid rgba(231,76,60,0.2)}
+.b-buy{background:var(--green-bg);color:var(--green);border:1px solid rgba(46,204,113,0.2)}
+.b-watch{background:rgba(201,150,58,0.1);color:var(--gold);border:1px solid rgba(201,150,58,0.2)}
+.b-neutral{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.calc-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.calc-row label{font-size:11px;color:var(--text2);width:160px;flex-shrink:0}
+.calc-row input,.calc-row select{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text);font-size:12px;font-family:'DM Mono',monospace}
+.result-box{background:var(--bg3);border-radius:8px;padding:14px;margin-top:10px;border:1px solid var(--border)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-item{text-align:center}
+.result-val{font-family:'Fraunces',serif;font-size:20px;font-weight:600}
+.result-lbl{font-size:10px;color:var(--text2);margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+.pop-bar{height:8px;background:var(--bg4);border-radius:4px;margin-top:8px;overflow:hidden}
+.pop-fill{height:100%;border-radius:4px;transition:width .5s}
+.j-table{width:100%;border-collapse:collapse;font-size:12px}
+.j-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text2);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:400}
+.j-table td{padding:9px 10px;border-bottom:1px solid var(--border)}
+.j-table tr:last-child td{border:none}
+.add-form{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:8px;margin-bottom:10px;align-items:end}
+.add-form2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.add-form>div label,.add-form2>div label{font-size:10px;color:var(--text2);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.add-form input,.add-form select,.add-form2 input,.add-form2 select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:7px 8px;color:var(--text);font-size:11px;font-family:'DM Mono',monospace}
+.btn-add{padding:8px 14px;background:var(--gold);color:#000;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;font-family:'DM Mono',monospace}
+.btn-del{padding:3px 8px;background:none;border:1px solid var(--border2);border-radius:4px;color:var(--text2);cursor:pointer;font-size:10px}
+.kpi-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi-sm{background:var(--bg3);border-radius:8px;padding:12px 14px;border:1px solid var(--border)}
+.kpi-sm-l{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kpi-sm-v{font-family:'Fraunces',serif;font-size:20px;font-weight:600}
+.risk-bar{height:6px;background:var(--bg4);border-radius:3px;margin-top:6px;overflow:hidden}
+.risk-fill{height:100%;border-radius:3px;transition:width .4s}
+.oc-table{width:100%;border-collapse:collapse;font-size:11px}
+.oc-table th{padding:7px 10px;background:var(--bg3);color:var(--text2);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:400;text-align:center}
+.oc-table td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--border)}
+.oc-table tr.atm td{background:rgba(201,150,58,0.08);color:var(--gold)}
+.itm-c{color:var(--green)}.itm-p{color:var(--red)}
+.section{display:none}.section.active{display:block}
+.manual-box{background:rgba(201,150,58,0.06);border:1px solid rgba(201,150,58,0.2);border-radius:10px;padding:16px;margin-bottom:16px}
+.manual-title{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.manual-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+.manual-grid>div label{font-size:10px;color:var(--text2);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.manual-grid input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text);font-size:13px;font-family:'DM Mono',monospace}
+.btn-apply{padding:8px 16px;background:var(--gold);color:#000;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;font-family:'DM Mono',monospace;white-space:nowrap}
+.source-note{font-size:10px;color:var(--text2);margin-top:8px}
+.source-note a{color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">Au</div>
+    <div>
+      <div class="logo-text">Bullion Advisory Pro</div>
+      <div class="logo-sub">Gold & Silver Options Suite v2.0</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="liveBadge" class="live-badge off">
+      <div class="live-dot"></div>
+      <span id="liveStatus">Enter prices below</span>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span>MCX Gold: <b id="sbGold" style="color:var(--gold)">--</b></span>
+  <span>MCX Silver: <b id="sbSilver" style="color:var(--silver)">--</b></span>
+  <span>COMEX Gold: <b id="sbComex">--</b></span>
+  <span>USD/INR: <b id="sbInr">--</b></span>
+  <span id="sbTime">Last update: --</span>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('market',this)">Market</button>
+  <button class="nav-btn" onclick="showTab('calc',this)">P&L + Breakeven</button>
+  <button class="nav-btn" onclick="showTab('journal',this)">Trade Journal</button>
+  <button class="nav-btn" onclick="showTab('risk',this)">Risk Manager</button>
+  <button class="nav-btn" onclick="showTab('oc',this)">Option Chain</button>
+</div>
+
+<div class="main">
+
+<!-- MARKET -->
+<div id="market" class="section active">
+
+  <div class="manual-box">
+    <div class="manual-title">Enter Live Prices (from MCX / Zerodha / Groww)</div>
+    <div class="manual-grid">
+      <div><label>MCX Gold (per 10g) ₹</label><input type="number" id="inGold" placeholder="e.g. 149500"></div>
+      <div><label>MCX Silver (per kg) ₹</label><input type="number" id="inSilver" placeholder="e.g. 248000"></div>
+      <div><label>COMEX Gold ($/oz)</label><input type="number" id="inComex" placeholder="e.g. 4620"></div>
+      <button class="btn-apply" onclick="applyPrices()">Update Dashboard</button>
+    </div>
+    <div class="source-note">
+      Get live prices from: 
+      <a href="https://www.mcxindia.com" target="_blank">mcxindia.com</a> | 
+      <a href="https://groww.in/commodities" target="_blank">groww.in</a> | 
+      <a href="https://www.moneycontrol.com/commodity" target="_blank">moneycontrol.com</a>
+    </div>
+  </div>
+
+  <div class="price-strip">
+    <div class="price-card gc">
+      <div class="pc-label">Gold MCX (10g)</div>
+      <div class="pc-value gold" id="goldMCX">₹--</div>
+      <div class="pc-change" id="goldChange"><span class="neu">Enter price above</span></div>
+      <div class="pc-sub">Jun 2026 Contract</div>
+    </div>
+    <div class="price-card sc">
+      <div class="pc-label">Silver MCX (1kg)</div>
+      <div class="pc-value silver" id="silverMCX">₹--</div>
+      <div class="pc-change" id="silverChange"><span class="neu">Enter price above</span></div>
+      <div class="pc-sub">Jun 2026 Contract</div>
+    </div>
+    <div class="price-card">
+      <div class="pc-label">COMEX Gold ($/oz)</div>
+      <div class="pc-value" style="color:#A78BFA" id="comexCard">$--</div>
+      <div class="pc-change" id="comexChg"><span class="neu">--</span></div>
+      <div class="pc-sub">International spot</div>
+    </div>
+    <div class="price-card">
+      <div class="pc-label">Gold IV / Theta</div>
+      <div class="pc-value" style="color:#F472B6">14.2%</div>
+      <div class="pc-change"><span class="up">Moderate — Good for selling</span></div>
+      <div class="pc-sub">Theta: +₹18/lot/day</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Today's Signals</div>
+      <div class="sig-row"><div><div class="sig-name">Gold Short Strangle</div><div class="sig-detail">Sell CE + PE both sides | Theta decay</div></div><span class="badge b-sell">SELL</span></div>
+      <div class="sig-row"><div><div class="sig-name">Silver Short Straddle</div><div class="sig-detail">High IV — Premium selling opportunity</div></div><span class="badge b-sell">SELL</span></div>
+      <div class="sig-row"><div><div class="sig-name">Gold Bull Put Spread</div><div class="sig-detail">Sell lower PE + Buy further PE | Hedged</div></div><span class="badge b-buy">SPREAD</span></div>
+      <div class="sig-row"><div><div class="sig-name">Silver CE Watch</div><div class="sig-detail">Wait for resistance break confirmation</div></div><span class="badge b-watch">WATCH</span></div>
+      <div class="sig-row"><div><div class="sig-name">Gold Iron Condor</div><div class="sig-detail">Wide range — Both sides premium collect</div></div><span class="badge b-buy">CONDOR</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Global Indicators</div>
+      <div class="sig-row"><div><div class="sig-name">COMEX Gold</div><div class="sig-detail" id="comexDetail">Enter COMEX price above</div></div><span class="badge b-watch" id="comexBadge">--</span></div>
+      <div class="sig-row"><div><div class="sig-name">DXY Dollar Index</div><div class="sig-detail">Weakening dollar — Positive for Gold</div></div><span class="badge b-buy">POSITIVE</span></div>
+      <div class="sig-row"><div><div class="sig-name">US 10Y Bond Yield</div><div class="sig-detail">4.42% — Stable zone</div></div><span class="badge b-neutral">NEUTRAL</span></div>
+      <div class="sig-row"><div><div class="sig-name">India VIX</div><div class="sig-detail">Low volatility — Stable market</div></div><span class="badge b-buy">STABLE</span></div>
+      <div class="sig-row"><div><div class="sig-name">FED Rate Outlook</div><div class="sig-detail">Rate cut expected — Bullish for metals</div></div><span class="badge b-buy">BULLISH</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CALC -->
+<div id="calc" class="section">
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">P&L + Breakeven Calculator</div>
+      <div class="calc-row"><label>Instrument</label><select id="inst"><option>Gold</option><option>Silver</option></select></div>
+      <div class="calc-row"><label>Strategy</label><select id="strat" onchange="calcPL()"><option>Short Strangle</option><option>Short Straddle</option><option>Bull Put Spread</option><option>Iron Condor</option></select></div>
+      <div class="calc-row"><label>Call strike (CE sell)</label><input type="number" id="ce" value="73000" oninput="calcPL()"></div>
+      <div class="calc-row"><label>Put strike (PE sell)</label><input type="number" id="pe" value="71500" oninput="calcPL()"></div>
+      <div class="calc-row"><label>CE premium received (₹)</label><input type="number" id="cePrem" value="320" oninput="calcPL()"></div>
+      <div class="calc-row"><label>PE premium received (₹)</label><input type="number" id="pePrem" value="280" oninput="calcPL()"></div>
+      <div class="calc-row"><label>Number of lots</label><input type="number" id="lots" value="1" oninput="calcPL()"></div>
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="result-item"><div class="result-val up" id="maxProfit">₹0</div><div class="result-lbl">Max Profit</div></div>
+          <div class="result-item"><div class="result-val dn" id="maxLoss">Unlimited</div><div class="result-lbl">Max Loss</div></div>
+          <div class="result-item"><div class="result-val" style="color:var(--gold)" id="beUpper">₹0</div><div class="result-lbl">Upper Breakeven</div></div>
+          <div class="result-item"><div class="result-val" style="color:var(--gold)" id="beLower">₹0</div><div class="result-lbl">Lower Breakeven</div></div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px">
+            <span style="color:var(--text2)">Probability of Profit (POP)</span>
+            <span id="popVal" class="up" style="font-weight:500">0%</span>
+          </div>
+          <div class="pop-bar"><div class="pop-fill" id="popBar"></div></div>
+          <div style="font-size:10px;color:var(--text2);margin-top:6px" id="popMsg"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Capital & Margin Planner</div>
+      <div class="calc-row"><label>Total capital (₹)</label><input type="number" id="capital" value="1500000" oninput="calcMargin()"></div>
+      <div class="calc-row"><label>Gold lot margin (₹)</label><input type="number" id="goldMargin" value="120000" oninput="calcMargin()"></div>
+      <div class="calc-row"><label>Silver lot margin (₹)</label><input type="number" id="silverMargin" value="90000" oninput="calcMargin()"></div>
+      <div class="calc-row"><label>Safety reserve (%)</label><input type="number" id="reserve" value="30" oninput="calcMargin()"></div>
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="result-item"><div class="result-val" style="color:var(--gold)" id="deployable">₹0</div><div class="result-lbl">Deployable</div></div>
+          <div class="result-item"><div class="result-val up" id="safetyBuf">₹0</div><div class="result-lbl">Safety Buffer</div></div>
+          <div class="result-item"><div class="result-val" style="color:var(--gold)" id="goldLots">0</div><div class="result-lbl">Max Gold Lots</div></div>
+          <div class="result-item"><div class="result-val" style="color:var(--silver)" id="silverLots">0</div><div class="result-lbl">Max Silver Lots</div></div>
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:var(--text2)">Monthly target @ 3% return</div>
+        <div class="result-val up" style="font-size:22px;margin-top:4px" id="monthlyTarget">₹0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div id="journal" class="section">
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Add New Trade</div>
+    <div class="add-form">
+      <div><label>Date</label><input type="date" id="jDate"></div>
+      <div><label>Instrument</label><select id="jInst"><option>Gold CE</option><option>Gold PE</option><option>Silver CE</option><option>Silver PE</option></select></div>
+      <div><label>Strike</label><input type="number" id="jStrike" placeholder="72000"></div>
+      <div><label>Premium (₹)</label><input type="number" id="jPrem" placeholder="320"></div>
+      <div><label>P&L (₹)</label><input type="number" id="jPnl" placeholder="4200"></div>
+      <button class="btn-add" onclick="addTrade()">+ Add</button>
+    </div>
+    <div class="add-form2">
+      <div><label>Lots</label><input type="number" id="jLots" value="1"></div>
+      <div><label>Strategy</label><select id="jStrategy"><option>Short Strangle</option><option>Short Straddle</option><option>Bull Put Spread</option><option>Iron Condor</option></select></div>
+      <div><label>Action</label><select id="jAction"><option>Sell</option><option>Buy</option><option>Close</option></select></div>
+      <div><label>Status</label><select id="jStatus"><option>Open</option><option>Closed</option><option>SL Hit</option></select></div>
+    </div>
+  </div>
+  <div class="kpi-strip">
+    <div class="kpi-sm"><div class="kpi-sm-l">Total Trades</div><div class="kpi-sm-v" id="totalTrades">0</div></div>
+    <div class="kpi-sm"><div class="kpi-sm-l">Total P&L</div><div class="kpi-sm-v up" id="totalPnl">₹0</div></div>
+    <div class="kpi-sm"><div class="kpi-sm-l">Win Rate</div><div class="kpi-sm-v up" id="winRate">0%</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Trade History</div>
+    <table class="j-table">
+      <thead><tr><th>Date</th><th>Instrument</th><th>Strike</th><th>Action</th><th>Premium</th><th>Lots</th><th>P&L</th><th>Strategy</th><th>Status</th><th></th></tr></thead>
+      <tbody id="journalBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- RISK -->
+<div id="risk" class="section">
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Risk Rules Engine</div>
+      <div class="calc-row"><label>Total capital (₹)</label><input type="number" id="rCapital" value="1500000" oninput="calcRisk()"></div>
+      <div class="calc-row"><label>Max loss per trade (%)</label><input type="number" id="rPerTrade" value="1.5" step="0.1" oninput="calcRisk()"></div>
+      <div class="calc-row"><label>Max monthly loss (%)</label><input type="number" id="rMonthly" value="5" oninput="calcRisk()"></div>
+      <div class="calc-row"><label>Current month loss (₹)</label><input type="number" id="rCurrentLoss" value="0" oninput="calcRisk()"></div>
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="result-item"><div class="result-val dn" id="maxPerTrade">₹0</div><div class="result-lbl">Max Loss/Trade</div></div>
+          <div class="result-item"><div class="result-val dn" id="maxMonthly">₹0</div><div class="result-lbl">Monthly Limit</div></div>
+          <div class="result-item"><div class="result-val" style="color:var(--gold)" id="remainingLimit">₹0</div><div class="result-lbl">Remaining</div></div>
+          <div class="result-item"><div class="result-val up" id="safeToTrade">SAFE</div><div class="result-lbl">Trade Status</div></div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+            <span style="color:var(--text2)">Monthly risk used</span><span id="riskPct">0%</span>
+          </div>
+          <div class="risk-bar"><div class="risk-fill" id="riskFill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Position Sizing Calculator</div>
+      <div class="calc-row"><label>Entry premium (₹)</label><input type="number" id="psEntry" value="320" oninput="calcPS()"></div>
+      <div class="calc-row"><label>Stop loss at (₹)</label><input type="number" id="psSL" value="640" oninput="calcPS()"></div>
+      <div class="calc-row"><label>Lot size (units)</label><input type="number" id="psLotSize" value="100" oninput="calcPS()"></div>
+      <div class="calc-row"><label>Risk per trade (₹)</label><input type="number" id="psRisk" value="22500" oninput="calcPS()"></div>
+      <div class="result-box">
+        <div class="result-grid">
+          <div class="result-item"><div class="result-val dn" id="psLoss">₹0</div><div class="result-lbl">Loss Per Lot</div></div>
+          <div class="result-item"><div class="result-val up" id="psOptLots">0</div><div class="result-lbl">Optimal Lots</div></div>
+          <div class="result-item"><div class="result-val" style="color:var(--gold)" id="psRR">0:1</div><div class="result-lbl">Risk:Reward</div></div>
+          <div class="result-item"><div class="result-val up" id="psVerdict">—</div><div class="result-lbl">Verdict</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPTION CHAIN -->
+<div id="oc" class="section">
+  <div class="price-strip">
+    <div class="price-card"><div class="pc-label">Max Pain</div><div class="pc-value gold" id="ocMaxPain">₹--</div><div class="pc-sub">Gold — Current expiry</div></div>
+    <div class="price-card"><div class="pc-label">PCR Ratio</div><div class="pc-value silver">0.87</div><div class="pc-sub">Mildly bearish</div></div>
+    <div class="price-card"><div class="pc-label">Key Support</div><div class="pc-value up" id="ocSupport">₹--</div><div class="pc-sub">Heavy PE OI buildup</div></div>
+    <div class="price-card"><div class="pc-label">Key Resistance</div><div class="pc-value dn" id="ocResist">₹--</div><div class="pc-sub">Heavy CE writing</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Gold Option Chain &nbsp;<span style="color:var(--gold)" id="ocATM">— Enter Gold price in Market tab</span></div>
+    <table class="oc-table">
+      <thead><tr><th>Call OI</th><th>Chg</th><th>IV</th><th>Call Prem</th><th>Strike</th><th>Put Prem</th><th>IV</th><th>Chg</th><th>Put OI</th></tr></thead>
+      <tbody id="ocBody"><tr><td colspan="9" style="text-align:center;padding:20px;color:var(--text2)">Enter Gold price in Market tab to generate option chain</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+var trades=[
+  {date:'2026-05-01',inst:'Gold CE',strike:73000,action:'Sell',prem:340,lots:2,pnl:6800,strategy:'Short Strangle',status:'Closed'},
+  {date:'2026-05-03',inst:'Silver PE',strike:88000,action:'Sell',prem:280,lots:1,pnl:4200,strategy:'Short Straddle',status:'Closed'},
+  {date:'2026-05-04',inst:'Gold PE',strike:71500,action:'Sell',prem:300,lots:1,pnl:-2800,strategy:'Bull Put Spread',status:'SL Hit'}
+];
+var prevGold=0,prevSilver=0;
+
+function applyPrices(){
+  var gold=+document.getElementById('inGold').value;
+  var silver=+document.getElementById('inSilver').value;
+  var comex=+document.getElementById('inComex').value;
+  if(!gold&&!silver&&!comex){alert('Bhai koi to price daalo!');return;}
+
+  if(gold){
+    document.getElementById('goldMCX').textContent='₹'+gold.toLocaleString('en-IN');
+    var diff=gold-prevGold;
+    var cls=prevGold===0?'neu':diff>=0?'up':'dn';
+    var sign=diff>=0?'+':'';
+    document.getElementById('goldChange').innerHTML=prevGold?'<span class="'+cls+'">'+sign+'₹'+Math.abs(diff).toLocaleString('en-IN')+'</span>':'<span class="up">Price updated</span>';
+    document.getElementById('sbGold').textContent='₹'+gold.toLocaleString('en-IN');
+    prevGold=gold;
+    updateOC(gold);
+    document.getElementById('ce').value=Math.round(gold/500)*500+1000;
+    document.getElementById('pe').value=Math.round(gold/500)*500-1000;
+    calcPL();
+  }
+  if(silver){
+    document.getElementById('silverMCX').textContent='₹'+silver.toLocaleString('en-IN');
+    var sdiff=silver-prevSilver;
+    var scls=prevSilver===0?'neu':sdiff>=0?'up':'dn';
+    var ssign=sdiff>=0?'+':'';
+    document.getElementById('silverChange').innerHTML=prevSilver?'<span class="'+scls+'">'+ssign+'₹'+Math.abs(sdiff).toLocaleString('en-IN')+'</span>':'<span class="up">Price updated</span>';
+    document.getElementById('sbSilver').textContent='₹'+silver.toLocaleString('en-IN');
+    prevSilver=silver;
+  }
+  if(comex){
+    document.getElementById('comexCard').textContent='$'+comex.toLocaleString();
+    document.getElementById('sbComex').textContent='$'+comex;
+    document.getElementById('comexDetail').textContent='$'+comex+' | '+(comex>4500?'Bullish above $4,500':'Bearish below $4,500');
+    document.getElementById('comexBadge').textContent=comex>4500?'BULLISH':'BEARISH';
+    document.getElementById('comexBadge').className='badge '+(comex>4500?'b-buy':'b-sell');
+  }
+
+  document.getElementById('liveStatus').textContent='Updated — '+new Date().toLocaleTimeString('en-IN');
+  document.getElementById('liveBadge').className='live-badge ok';
+  document.getElementById('sbTime').textContent='Updated: '+new Date().toLocaleTimeString('en-IN');
+}
+
+function updateOC(goldPrice){
+  var atm=Math.round(goldPrice/500)*500;
+  document.getElementById('ocATM').textContent='ATM: ₹'+atm.toLocaleString('en-IN');
+  document.getElementById('ocMaxPain').textContent='₹'+(atm-500).toLocaleString('en-IN');
+  document.getElementById('ocSupport').textContent='₹'+(atm-2000).toLocaleString('en-IN');
+  document.getElementById('ocResist').textContent='₹'+(atm+2000).toLocaleString('en-IN');
+  var strikes=[atm+4000,atm+2000,atm+1000,atm+500,atm,atm-500,atm-1000,atm-2000,atm-4000];
+  var body=document.getElementById('ocBody');
+  body.innerHTML=strikes.map(s=>{
+    var isATM=s===atm;
+    var diff=s-atm;
+    var cPrem=Math.max(15,Math.round(Math.exp(-Math.abs(diff)/3000)*800));
+    var pPrem=Math.max(15,Math.round(Math.exp(-Math.abs(diff)/3000)*750));
+    var cOI=Math.round(Math.max(5000,(80000-Math.abs(diff)*15)));
+    var pOI=Math.round(Math.max(4000,(75000-Math.abs(diff)*12)));
+    var cChg=Math.round((Math.random()-.5)*4000);
+    var pChg=Math.round((Math.random()-.5)*3500);
+    var iv=(13+Math.abs(diff)/1000+Math.random()*2).toFixed(1);
+    return`<tr${isATM?' class="atm"':''}>
+      <td class="${diff<0?'itm-c':''}">${cOI.toLocaleString('en-IN')}</td>
+      <td class="${cChg>=0?'up':'dn'}">${cChg>=0?'+':''}${cChg.toLocaleString('en-IN')}</td>
+      <td>${iv}%</td><td>₹${cPrem}</td>
+      <td><b>${s.toLocaleString('en-IN')}${isATM?' ATM':''}</b></td>
+      <td>₹${pPrem}</td><td>${iv}%</td>
+      <td class="${pChg>=0?'up':'dn'}">${pChg>=0?'+':''}${pChg.toLocaleString('en-IN')}</td>
+      <td class="${diff>0?'itm-p':''}">${pOI.toLocaleString('en-IN')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function calcPL(){
+  var ce=+document.getElementById('ce').value||73000;
+  var pe=+document.getElementById('pe').value||71500;
+  var cP=+document.getElementById('cePrem').value||320;
+  var pP=+document.getElementById('pePrem').value||280;
+  var lots=+document.getElementById('lots').value||1;
+  var total=(cP+pP)*lots*100;
+  var beU=ce+cP+pP;var beL=pe-cP-pP;
+  var range=ce-pe;
+  var pop=Math.min(92,Math.round(58+(range/(ce*0.01))*1.8));
+  document.getElementById('maxProfit').textContent='₹'+total.toLocaleString('en-IN');
+  document.getElementById('beUpper').textContent='₹'+beU.toLocaleString('en-IN');
+  document.getElementById('beLower').textContent='₹'+beL.toLocaleString('en-IN');
+  document.getElementById('popVal').textContent=pop+'%';
+  var bar=document.getElementById('popBar');
+  bar.style.width=pop+'%';
+  bar.style.background=pop>65?'#2ECC71':pop>45?'#F59E0B':'#E74C3C';
+  document.getElementById('popMsg').textContent=pop>65?'Good POP — Favorable for option selling':pop>45?'Moderate — Consider wider strikes':'Low POP — Widen strikes or skip this trade';
+}
+
+function calcMargin(){
+  var cap=+document.getElementById('capital').value||1500000;
+  var gm=+document.getElementById('goldMargin').value||120000;
+  var sm=+document.getElementById('silverMargin').value||90000;
+  var res=+document.getElementById('reserve').value||30;
+  var dep=Math.round(cap*(1-res/100));
+  document.getElementById('deployable').textContent='₹'+dep.toLocaleString('en-IN');
+  document.getElementById('safetyBuf').textContent='₹'+(cap-dep).toLocaleString('en-IN');
+  document.getElementById('goldLots').textContent=Math.floor(dep/gm);
+  document.getElementById('silverLots').textContent=Math.floor(dep/sm);
+  document.getElementById('monthlyTarget').textContent='₹'+Math.round(cap*0.03).toLocaleString('en-IN');
+}
+
+function calcRisk(){
+  var cap=+document.getElementById('rCapital').value||1500000;
+  var pt=+document.getElementById('rPerTrade').value||1.5;
+  var mo=+document.getElementById('rMonthly').value||5;
+  var cl=+document.getElementById('rCurrentLoss').value||0;
+  var maxPT=Math.round(cap*pt/100);
+  var maxMo=Math.round(cap*mo/100);
+  var rem=Math.max(0,maxMo-cl);
+  var pct=Math.min(100,Math.round(cl/maxMo*100));
+  var safe=pct<80;
+  document.getElementById('maxPerTrade').textContent='₹'+maxPT.toLocaleString('en-IN');
+  document.getElementById('maxMonthly').textContent='₹'+maxMo.toLocaleString('en-IN');
+  document.getElementById('remainingLimit').textContent='₹'+rem.toLocaleString('en-IN');
+  document.getElementById('safeToTrade').textContent=safe?'SAFE':'STOP';
+  document.getElementById('safeToTrade').className='result-val '+(safe?'up':'dn');
+  document.getElementById('riskPct').textContent=pct+'%';
+  var fill=document.getElementById('riskFill');
+  fill.style.width=pct+'%';
+  fill.style.background=pct<50?'#2ECC71':pct<80?'#F59E0B':'#E74C3C';
+}
+
+function calcPS(){
+  var entry=+document.getElementById('psEntry').value||320;
+  var sl=+document.getElementById('psSL').value||640;
+  var lsz=+document.getElementById('psLotSize').value||100;
+  var risk=+document.getElementById('psRisk').value||22500;
+  var lossPerLot=Math.round((sl-entry)*lsz);
+  var optLots=lossPerLot>0?Math.floor(risk/lossPerLot):0;
+  var rr=sl>entry?(entry/(sl-entry)).toFixed(1):'N/A';
+  var verdict=optLots>0&&parseFloat(rr)>=0.5?'GOOD':'REVIEW';
+  document.getElementById('psLoss').textContent='₹'+lossPerLot.toLocaleString('en-IN');
+  document.getElementById('psOptLots').textContent=optLots;
+  document.getElementById('psRR').textContent=rr+':1';
+  document.getElementById('psVerdict').textContent=verdict;
+  document.getElementById('psVerdict').className='result-val '+(verdict==='GOOD'?'up':'dn');
+}
+
+function renderJournal(){
+  var body=document.getElementById('journalBody');
+  body.innerHTML=trades.map((t,i)=>`<tr>
+    <td>${t.date}</td><td>${t.inst}</td>
+    <td>₹${(+t.strike).toLocaleString('en-IN')}</td>
+    <td>${t.action}</td><td>₹${t.prem}</td><td>${t.lots}</td>
+    <td class="${+t.pnl>=0?'up':'dn'}">${+t.pnl>=0?'+':''}₹${Math.abs(+t.pnl).toLocaleString('en-IN')}</td>
+    <td style="font-size:10px">${t.strategy}</td>
+    <td><span class="badge ${t.status==='Closed'?'b-buy':t.status==='Open'?'b-watch':'b-sell'}">${t.status}</span></td>
+    <td><button class="btn-del" onclick="removeTrade(${i})">Del</button></td>
+  </tr>`).join('');
+  var total=trades.reduce((a,t)=>a+(+t.pnl),0);
+  var wins=trades.filter(t=>+t.pnl>0).length;
+  document.getElementById('totalTrades').textContent=trades.length;
+  document.getElementById('totalPnl').textContent=(total>=0?'+':'')+'₹'+Math.abs(total).toLocaleString('en-IN');
+  document.getElementById('totalPnl').className='kpi-sm-v '+(total>=0?'up':'dn');
+  document.getElementById('winRate').textContent=trades.length?Math.round(wins/trades.length*100)+'%':'0%';
+}
+
+function addTrade(){
+  trades.unshift({
+    date:document.getElementById('jDate').value||new Date().toISOString().slice(0,10),
+    inst:document.getElementById('jInst').value,
+    strike:document.getElementById('jStrike').value||0,
+    action:document.getElementById('jAction').value,
+    prem:document.getElementById('jPrem').value||0,
+    lots:document.getElementById('jLots').value||1,
+    pnl:document.getElementById('jPnl').value||0,
+    strategy:document.getElementById('jStrategy').value,
+    status:document.getElementById('jStatus').value
+  });
+  renderJournal();
+}
+
+function removeTrade(i){trades.splice(i,1);renderJournal();}
+
+calcPL();calcMargin();calcRisk();calcPS();renderJournal();
+document.getElementById('jDate').value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
